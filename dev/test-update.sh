@@ -253,9 +253,23 @@ if [ -n "${TS_NETWORK:-}" ]; then
   # GitHub's main only has the status command once this work is merged; until then those two checks are skipped.
   have_status="$(inl './lnms list 2>/dev/null | grep -c theme-selector:status')"
   if [ "$have_status" != 0 ]; then
+    # Composer may replace package files during daily.sh, making the published
+    # fingerprint stale even when the installed commit is unchanged. Publication
+    # happens on a web request, not in the console-only nightly update.
+    check "the authenticated picker renders after the GitHub nightly update" "$(yes_if 'picker')"
     status; rc=$?
     check "installed from GitHub in git mode, status passes and sees the cache" "$(yes_if "[ $rc = 0 ] && ! grep -q '^FAIL\|^WARN' $STATUS_OUT && grep -q 'repository cache: present' $STATUS_OUT")"
     [ "$rc" = 0 ] && ! grep -q '^FAIL\|^WARN' "$STATUS_OUT" || sed 's/^/        /' "$STATUS_OUT"
+
+    # Reproduce a stale fingerprint deterministically, then verify the normal
+    # web-request refresh instead of masking a genuine publication failure.
+    inr 'touch -t 200101010000 /opt/librenms/vendor/xblossia/librenms-theme-selector/base/base.css'; rc=$?
+    check "a package file can be made stale in the disposable instance" "$(yes_if "[ $rc = 0 ]")"
+    status; rc=$?
+    check "status reports stale published skins before a request" "$(yes_if "[ $rc = 0 ] && grep -q '^WARN.*published skins: older' $STATUS_OUT")"
+    check "the picker renders while refreshing stale skins" "$(yes_if 'picker')"
+    status; rc=$?
+    check "the picker refreshes the published skins" "$(yes_if "[ $rc = 0 ] && grep -q '^ok *published skins: current' $STATUS_OUT && ! grep -q '^FAIL\|^WARN' $STATUS_OUT")"
   else
     echo "  skip  status checks (GitHub's main has no status command yet)"
   fi

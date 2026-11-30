@@ -11,6 +11,10 @@ that section into the next version's.
 
 ## [Unreleased]
 
+### Tooling
+- **Nightly update rehearsal.** Check the picker after LibreNMS updates before checking the published
+  skins, and verify that a page load refreshes stale skin files. This prevents an intermittent false failure.
+
 ## [1.2.0] - 2026-11-19
 
 ### Added

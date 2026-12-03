@@ -310,6 +310,7 @@ run_with .github/workflows/release.yml "s#merge-base --is-ancestor#merge-base --
 run_with .github/workflows/nightly.yml "s#issues: write#contents: write#" "release: the nightly report can write to the repository"
 run_with scripts/release.sh 's#"completed success") ;;#"completed "*) ;;#' "release: tag a commit whose checks failed"
 run_with scripts/release.sh "s#for workflow in CI Integration#for workflow in CI#" "release: tag without the integration suites having passed"
+run_with scripts/release.sh 's#git tag -s "v\$version"#git tag -a "v\$version"#' "release: create an unsigned tag"
 run_with scripts/release.sh 's#"\] - ") == 1#"") == 1#' "release: notes of 1.0.1 include 1.0.10"
 run_with resources/views/picker.blade.php 's# rel="noopener noreferrer">Theme Selector plugin#>Theme Selector plugin#' "credit: the project link hands over window.opener and the referrer"
 run_with src/PreviewGraph.php "s#\$suffix = \$mode === Modes::DARK ? '_dark' : '';#\$suffix = '_dark';#" "modes: a light graph is drawn from the dark chrome keys"

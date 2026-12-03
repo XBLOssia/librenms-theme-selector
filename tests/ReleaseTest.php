@@ -149,6 +149,12 @@ function test_release(): void
 
         return;
     }
+    exec('command -v ssh-keygen 2>&1', $sshKeygen, $sshKeygenCode);
+    if ($sshKeygenCode !== 0) {
+        T::ok('(ssh-keygen is not installed here: the tag and prepare commands are not exercised)', true);
+
+        return;
+    }
     T::group('scripts/release.sh: tag and prepare, in a scratch repository');
     $box = sys_get_temp_dir() . '/ts-release-git-' . bin2hex(random_bytes(4));
     mkdir("$box/bin", 0755, true);
@@ -207,10 +213,21 @@ SH);
     $sh('git pull -q origin main');
     [$code, $out] = $sh('printf n | sh scripts/release.sh tag 1.0.0', 'work', 'FAKE_CI=' . escapeshellarg($ok) . ' FAKE_INTEGRATION=' . escapeshellarg($ok));
     T::ok('tag: asks first, and a no tags nothing', $code !== 0 && str_contains($out, 'Tag and push?') && trim((string) shell_exec('git --git-dir=' . escapeshellarg("$box/origin.git") . ' tag -l')) === '', $out);
+    $sh('git config gpg.format ssh && git config user.signingkey ' . escapeshellarg("$box/missing-key"));
+    [$code, $out] = $tag('1.0.0 --yes');
+    [, $localTags] = $sh('git tag -l');
+    T::ok('tag: a signing failure creates and pushes no tag', $code !== 0
+        && $localTags === '' && trim((string) shell_exec('git --git-dir=' . escapeshellarg("$box/origin.git") . ' tag -l')) === '', $out);
+    [$keyCode, $keyOut] = $sh('ssh-keygen -q -t ed25519 -N "" -f ' . escapeshellarg("$box/release-key"));
+    T::ok('tag: a disposable signing key can be generated', $keyCode === 0, $keyOut);
+    $sh('git config user.signingkey ' . escapeshellarg("$box/release-key"));
+    file_put_contents("$box/allowed-signers", 't@example.test ' . trim((string) file_get_contents("$box/release-key.pub")) . "\n");
     [$code, $out] = $tag('1.0.0 --yes');
     $tags = trim((string) shell_exec('git --git-dir=' . escapeshellarg("$box/origin.git") . ' tag -l'));
     $kind = trim((string) shell_exec('git --git-dir=' . escapeshellarg("$box/origin.git") . ' cat-file -t refs/tags/v1.0.0 2>&1'));
-    T::ok('tag: with both green it pushes an annotated v1.0.0, and nothing else', $code === 0 && $tags === 'v1.0.0' && $kind === 'tag' && trim((string) shell_exec('git --git-dir=' . escapeshellarg("$box/origin.git") . ' branch --list')) !== '', $out . ' | ' . $tags . ' | ' . $kind);
+    [$verifyCode, $verifyOut] = $sh('git -c gpg.ssh.allowedSignersFile=' . escapeshellarg("$box/allowed-signers") . ' --git-dir=' . escapeshellarg("$box/origin.git") . ' verify-tag v1.0.0');
+    T::ok('tag: with both green it pushes one signed v1.0.0', $code === 0 && $tags === 'v1.0.0' && $kind === 'tag'
+        && $verifyCode === 0 && trim((string) shell_exec('git --git-dir=' . escapeshellarg("$box/origin.git") . ' branch --list')) !== '', $out . ' | ' . $verifyOut . ' | ' . $tags . ' | ' . $kind);
     [$code, $out] = $tag('1.0.0 --yes');
     T::ok('tag: a version that exists is refused', $code !== 0 && str_contains($out, 'already exists'), $out);
     [$code, $out] = $tag('0.9.0 --yes');

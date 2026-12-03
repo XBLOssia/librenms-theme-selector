@@ -16,6 +16,7 @@ that section into the next version's.
   graphs, and give interactive plots a readable skin-coloured surface over textured backgrounds.
 
 ### Tooling
+- **Signed releases.** Require a signed Git tag when creating a release.
 - **Graph interaction review.** Include image and interactive graph controls, graph definitions, and RRD
   backend changes in the upstream interaction review queue.
 - **Nightly update rehearsal.** Check the picker after LibreNMS updates before checking the published

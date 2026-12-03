@@ -60,11 +60,16 @@ to a commit; Dependabot proposes the updates, and CI runs on them like any chang
 4. Wait for **CI and Integration to go green on `main`** (the push that merged it starts both).
 5. `scripts/release.sh tag X.Y.Z` checks that you are on `main`, equal to GitHub, that the version is newer than
    the last, that the changelog has its section, and that CI and Integration **passed on this commit**; it
-   then asks, tags (`git tag -a`) and pushes the tag. There is no flag to skip the checks: a tag found broken
+   then asks, creates a signed tag (`git tag -s`) and pushes the tag. There is no flag to skip the checks: a tag found broken
    later is already on hosts.
 6. The Release workflow runs everything again on the tag and publishes the GitHub Release with the changelog
    section as its notes. It never deletes or moves a tag.
 7. **Hosts update** that night, or at once: `sudo -u librenms /opt/librenms/vendor/xblossia/librenms-theme-selector/scripts/update.sh`.
+
+The release machine needs a Git signing key registered with the tagger's GitHub account. On the configured
+Windows checkout, start the OpenSSH Authentication Agent and load the dedicated release key before tagging.
+If signing fails, the script stops before pushing. Other checkouts need their own Git signing configuration.
+A verified GitHub tag identifies its signer; it does not make Composer verify updates on the host.
 
 ## A fix that cannot wait
 

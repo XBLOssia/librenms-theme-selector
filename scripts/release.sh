@@ -105,7 +105,7 @@ cmd_tag() {
         read -r answer
         [ "$answer" = y ] || [ "$answer" = Y ] || die "not tagged"
     fi
-    git tag -a "v$version" -m "Release $version"
+    git tag -s "v$version" -m "Release $version"
     git push -q origin "v$version"
     echo "Pushed v$version. The Release workflow now re-runs everything and publishes the GitHub Release."
 }

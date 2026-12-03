@@ -113,6 +113,8 @@ interface PS_BackendGood
     public function remote(): bool;
 }
 interface PS_BackendExtra extends PS_BackendGood { public function another(): void; }
+interface PS_BackendXport extends PS_BackendGood { public function xport(array $options): array; }
+interface PS_BackendXportWrong extends PS_BackendGood { public function xport(array $options): string; }
 interface PS_BackendWrongGraph
 {
     public function create(\LibreNMS\RRD\RrdPath $rrd, \LibreNMS\RRD\RrdDefinition $definition): void;
@@ -153,6 +155,30 @@ function test_port_series(): void
             T::ok("the six options are recoloured ($label)", PortSeries::recolour($stock($a, $f), $in, $out) === $want($a, $f), json_encode(PortSeries::recolour($stock($a, $f), $in, $out)));
         }
     }
+
+    $modern = [
+        'DEF:ds0raw=synthetic/port-id1.rrd:INOCTETS:AVERAGE',
+        'DEF:ds1raw=synthetic/port-id1.rrd:OUTOCTETS:AVERAGE',
+        'AREA:ds0max#3A4D24', 'AREA:ds1maxdrawn#35355A',
+        'AREA:ds0#90B04088', 'AREA:ds1drawn#8080C0',
+        'LINE1.25:ds0#A0D050:In', 'LINE1.25:ds1drawn#A0A0E0:Out',
+        'HRULE:ds0p0#A0D050::dashes', 'HRULE:ds1p1line#A0A0E088::dashes',
+        'HRULE:ds0p2#123456::dashes', 'HRULE:42#FF0000:threshold',
+    ];
+    $modernWant = [
+        $modern[0], $modern[1], 'AREA:ds0max#AA0001', 'AREA:ds1maxdrawn#BB0001',
+        'AREA:ds0#AA000288', 'AREA:ds1drawn#BB0002',
+        'LINE1.25:ds0#AA0003:In', 'LINE1.25:ds1drawn#BB0003:Out',
+        'HRULE:ds0p0#AA0003::dashes', 'HRULE:ds1p1line#BB000388::dashes', $modern[10], $modern[11],
+    ];
+    T::ok('new port image options follow both palettes and keep alpha', PortSeries::recolour($modern, $in, $out) === $modernWant);
+    T::ok('new stock palettes keep the upstream dark-mode colors', PortSeries::recolour($modern, PortSeries::STOCK['in'], PortSeries::STOCK['out']) === $modern);
+    $differentRrd = $modern;
+    $differentRrd[1] = 'DEF:ds1raw=synthetic/port-id2.rrd:OUTOCTETS:AVERAGE';
+    T::ok('unrelated series from different ports are not recolored', PortSeries::recolour($differentRrd, $in, $out) === $differentRrd);
+    $custom = $modern;
+    $custom[6] = 'LINE1.25:ds0#123456:In';
+    T::ok('new caller-selected colors are retained', PortSeries::recolour($custom, $in, $out)[6] === $custom[6]);
 
     $surround = ['DEF:inbits=x.rrd:INOCTETS:AVERAGE', 'COMMENT:bps      Now', 'GPRINT:inbits:LAST:%6.2lf%s', 'HRULE:percentilehigh#FF0000:Highest', 'LINE1:percentile_in#aa0000', 'LINE2:ilsl#44aa55:\'In Linear Prediction\\n\':dashes=8', 7];
     $mixed = array_merge(array_slice($surround, 0, 3), $stock('', 'bits'), array_slice($surround, 3));
@@ -201,6 +227,8 @@ function test_port_series(): void
     T::ok('the real store is refused outside LibreNMS (not loaded)', ! PortSeriesSupport::compatible());
     T::group('port graph colours: the new backend contract');
     T::ok('the known backend interface is accepted', PortSeriesSupport::backendCompatible(PS_BackendGood::class));
+    T::ok('the xport backend is accepted only by its own contract', PortSeriesSupport::backendXportCompatible(PS_BackendXport::class) && ! PortSeriesSupport::backendCompatible(PS_BackendXport::class));
+    T::ok('a changed xport signature is refused', ! PortSeriesSupport::backendXportCompatible(PS_BackendXportWrong::class));
     T::ok('an added interface method is refused', ! PortSeriesSupport::backendCompatible(PS_BackendExtra::class));
     T::ok('a changed graph signature is refused', ! PortSeriesSupport::backendCompatible(PS_BackendWrongGraph::class));
     T::ok('a class and an absent interface are refused', ! PortSeriesSupport::backendCompatible(PS_Good::class) && ! PortSeriesSupport::backendCompatible('PS_BackendMissing'));

@@ -11,6 +11,8 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\RRD\RrdPath;
 use Xblossia\ThemeSelector\Graph\RecolouringBackend;
+use Xblossia\ThemeSelector\Graph\RecolouringBackendXport;
+use Xblossia\ThemeSelector\Graph\PortSeriesSupport;
 
 class TestRrdBackend implements RrdBackendInterface
 {
@@ -21,11 +23,13 @@ class TestRrdBackend implements RrdBackendInterface
     public function last(RrdPath $rrd): int { $this->calls[] = ['last', $rrd]; return 42; }
     public function list(string $hostname, string $prefix = ''): array { $this->calls[] = ['list', $hostname, $prefix]; return [$hostname, $prefix]; }
     public function graph(array $options, ?string $timezone = null): string { $this->calls[] = ['graph', $options, $timezone]; return 'image'; }
+    public function xport(array $options): array { $this->calls[] = ['xport', $options]; if ($options === ['fail']) throw new RuntimeException('export failure'); return ['test' => [1 => 2.0]]; }
     public function remote(): bool { $this->calls[] = ['remote']; return true; }
 }
 
 $inner = new TestRrdBackend();
-$wrapper = new RecolouringBackend($inner);
+$xport = PortSeriesSupport::backendXportCompatible();
+$wrapper = $xport ? new RecolouringBackendXport($inner) : new RecolouringBackend($inner);
 $path = RrdPath::make('synthetic.invalid', 'port.rrd');
 $definition = RrdDefinition::make();
 $wrapper->create($path, $definition);
@@ -39,6 +43,16 @@ $expected = [
     ['graph', ['--imgformat', 'SVG'], 'UTC'], ['remote'],
 ];
 $ok = $ok && $inner->calls === $expected;
+if ($xport) {
+    $ok = $ok && $wrapper->xport(['--start', '1']) === ['test' => [1 => 2.0]];
+    $ok = $ok && end($inner->calls) === ['xport', ['--start', '1']];
+    try {
+        $wrapper->xport(['fail']);
+        $ok = false;
+    } catch (RuntimeException $e) {
+        $ok = $ok && $e->getMessage() === 'export failure';
+    }
+}
 try {
     $wrapper->update($path, [], -1);
     $ok = false;

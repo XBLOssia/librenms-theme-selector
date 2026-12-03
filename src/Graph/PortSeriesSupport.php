@@ -24,6 +24,17 @@ final class PortSeriesSupport
     /** The newer backend is wrapped only when its complete contract is known. */
     public static function backendCompatible(string $interface = self::BACKEND): bool
     {
+        return self::backendContract($interface, false);
+    }
+
+    /** The interactive graph backend adds xport; all other methods stay the same. */
+    public static function backendXportCompatible(string $interface = self::BACKEND): bool
+    {
+        return self::backendContract($interface, true);
+    }
+
+    private static function backendContract(string $interface, bool $xport): bool
+    {
         if (! interface_exists($interface)) {
             return false;
         }
@@ -39,6 +50,9 @@ final class PortSeriesSupport
             'graph' => [['array', '?string='], 'string'],
             'remote' => [[], 'bool'],
         ];
+        if ($xport) {
+            $expected['xport'] = [['array'], 'array'];
+        }
         try {
             $rc = new ReflectionClass($interface);
             $methods = $rc->getMethods();
@@ -77,7 +91,7 @@ final class PortSeriesSupport
 
     public static function available(): bool
     {
-        return self::backendCompatible() || self::compatible();
+        return self::backendXportCompatible() || self::backendCompatible() || self::compatible();
     }
 
     /** Is $class (default: the real store) a class RecolouringRrd can extend? */

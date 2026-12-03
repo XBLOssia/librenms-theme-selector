@@ -1359,6 +1359,17 @@ html.dark .graph-image, html.dark img.graph-image {
   border-radius: var(--ts-radius-sm);
   box-shadow: var(--ts-bevel);
 }
+/* The interactive plot is transparent by default. Give it the same solid
+ * surface as image graphs so textured skins do not obscure its axes. */
+html.dark [x-data^="timeSeriesGraph("] > [x-ref="box"] {
+  background-color: var(--ts-surface);
+  /* Keep the skin's RGB channels but remove alpha so textures cannot show
+   * through the plot; the previous declaration is a fallback for older browsers. */
+  background-color: rgb(from var(--ts-surface) r g b / 1);
+  color: var(--ts-text);
+  border: var(--ts-graph-border);
+  border-radius: var(--ts-radius-sm);
+}
 html.dark .gs-w, html.dark .grid-stack .grid-stack-item-content {
   background-color: var(--ts-surface);
   background-image: var(--ts-widget-bg-image);

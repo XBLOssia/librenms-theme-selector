@@ -11,6 +11,8 @@ that section into the next version's.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-03
+
 ### Fixes
 - **Graph compatibility.** Apply each skin's port colours to LibreNMS's newer image and interactive
   graphs, and give interactive plots a readable skin-coloured surface over textured backgrounds.

@@ -458,7 +458,7 @@ Used by the defaults below.
 | `--ts-frame-tl` | `none` | `html.dark:has(link[data-ts-orn]) .panel::before` background-image |
 | `--ts-frame-top` | `none` | `html.dark:has(link[data-ts-orn]) .panel::before` background-image |
 | `--ts-frame-tr` | `none` | `html.dark:has(link[data-ts-orn]) .panel::before` background-image |
-| `--ts-graph-border` | `1px solid var(--ts-border)` | `.graph-image (+1)` border |
+| `--ts-graph-border` | `1px solid var(--ts-border)` | `.graph-image (+1)` border; `[x-data^="timeSeriesGraph("] > [x-ref="box"]` border |
 | `--ts-heading-marker` | `none` | `html.dark:has(link[data-ts-orn]) .panel > .panel-heading::before` background-image |
 | `--ts-heading-marker-breathe` | `initial` | `html.dark:has(link[data-ts-orn]) .panel > .panel-heading::before` animation |
 | `--ts-heading-marker-glow` | `initial` | `html.dark:has(link[data-ts-orn]) .panel > .panel-heading::before` filter |

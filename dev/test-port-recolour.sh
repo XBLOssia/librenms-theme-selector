@@ -74,6 +74,11 @@ PHPEOF
 }
 
 STOCK="D7FFC7 90B040 608720 E0E0FF 8080C0 606090"
+CLI_STOCK="$STOCK"
+if $D sh -c "cd /opt/librenms && gosu librenms php artisan tinker --execute='echo Xblossia\\ThemeSelector\\Graph\\PortSeriesSupport::backendXportCompatible() ? \"yes\" : \"no\";'" 2>/dev/null | tail -1 | grep -qx yes; then
+  # The new renderer has separate dark-mode stock roles; the CLI renders light.
+  STOCK="3A4D24 90B040 A0D050 35355A 8080C0 A0A0E0"
+fi
 ASCENDED="9CF7DC 3AD6A8 218C6E FFE7A8 E3B341 95741F"
 TERRAN="9CF2B4 46C96B 26823E FFD978 E0AA1E 926C12"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -81,7 +86,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 echo "== the unmodified LibreNMS"
 check "generic_data.inc.php still has its literals (no core patch)" "$($D grep -c 'graph_colours.port_in' /opt/librenms/includes/html/graphs/generic_data.inc.php | grep -qx 0 && echo ok || echo no)"
 check "the graph backend reports itself recolourable" "$($D sh -c "cd /opt/librenms && gosu librenms php artisan tinker --execute='echo Xblossia\\ThemeSelector\\Graph\\PortSeriesSupport::available() ? \"yes\" : \"no\";'" 2>/dev/null | tail -1 | grep -qx yes && echo ok || echo no)"
-if $D sh -c "cd /opt/librenms && gosu librenms php artisan tinker --execute='echo Xblossia\\ThemeSelector\\Graph\\PortSeriesSupport::backendCompatible() ? \"yes\" : \"no\";'" 2>/dev/null | tail -1 | grep -qx yes; then
+if $D sh -c "cd /opt/librenms && gosu librenms php artisan tinker --execute='echo (Xblossia\\ThemeSelector\\Graph\\PortSeriesSupport::backendCompatible() || Xblossia\\ThemeSelector\\Graph\\PortSeriesSupport::backendXportCompatible()) ? \"yes\" : \"no\";'" 2>/dev/null | tail -1 | grep -qx yes; then
   check "the new backend delegates non-graph operations, timezone and errors" "$($D sh -c 'cd /opt/librenms && gosu librenms php /plugin/dev/test-backend-delegation.php' >/dev/null 2>&1 && echo ok || echo no)"
 fi
 
@@ -106,11 +111,11 @@ check "a user following the default gets ascended's colours" "$([ "$(has "$T/u.s
 echo "== outside a web request (alert emails and chat messages are drawn by the alert process)"
 cli_svg > "$T/cli-ascended.svg"
 check "a CLI process under a ascended default draws ascended's six colours" "$([ "$(has "$T/cli-ascended.svg" $ASCENDED)" = 6 ] && echo ok || echo no)"
-check "and none of the stock series colours" "$([ "$(has "$T/cli-ascended.svg" $STOCK)" = 0 ] && echo ok || echo no)"
+check "and none of the stock series colours" "$([ "$(has "$T/cli-ascended.svg" $CLI_STOCK)" = 0 ] && echo ok || echo no)"
 set_default ""
 choose dev-admin ""
 cli_svg > "$T/cli-stock.svg"
-check "with no default a CLI process draws stock" "$([ "$(has "$T/cli-stock.svg" $STOCK)" = 6 ] && echo ok || echo no)"
+check "with no default a CLI process draws stock" "$([ "$(has "$T/cli-stock.svg" $CLI_STOCK)" = 6 ] && echo ok || echo no)"
 svg dev-user > "$T/after.svg"
 check "clearing the default puts the following user back on stock" "$([ "$(has "$T/after.svg" $STOCK)" = 6 ] && echo ok || echo no)"
 

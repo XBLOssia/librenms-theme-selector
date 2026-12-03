@@ -24,6 +24,11 @@
       "sources": ["resources/views/port/*", "resources/views/ports/*", "resources/views/device/edit/ports*", "includes/html/pages/port*"]
     },
     {
+      "id": "graphs",
+      "name": "Image and interactive graphs",
+      "sources": ["resources/views/graphs/*", "resources/views/components/time-series-graph*", "resources/js/graphs*", "resources/js/timeSeriesChart.js", "app/Http/Controllers/Graph*", "app/Graphs/*", "app/Data/Graphing/*", "LibreNMS/RRD/Backend/*", "includes/html/graphs/*"]
+    },
+    {
       "id": "polling",
       "name": "Polling methods and synthetic credentials",
       "sources": ["resources/views/secrets/*", "resources/views/device/edit/polling*", "resources/views/components/device/polling/*"]

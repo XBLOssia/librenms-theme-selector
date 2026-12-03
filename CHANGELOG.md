@@ -11,7 +11,13 @@ that section into the next version's.
 
 ## [Unreleased]
 
+### Fixes
+- **Graph compatibility.** Apply each skin's port colours to LibreNMS's newer image and interactive
+  graphs, and give interactive plots a readable skin-coloured surface over textured backgrounds.
+
 ### Tooling
+- **Graph interaction review.** Include image and interactive graph controls, graph definitions, and RRD
+  backend changes in the upstream interaction review queue.
 - **Nightly update rehearsal.** Check the picker after LibreNMS updates before checking the published
   skins, and verify that a page load refreshes stale skin files. This prevents an intermittent false failure.
 

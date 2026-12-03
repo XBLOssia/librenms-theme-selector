@@ -28,6 +28,7 @@ $std = fn (string $id, string $cssText, array $extra = []) => array_merge([
 $put('good-slate.zip', $std('slate-teal', $css));
 $put('good-slate-v2.zip', $std('slate-teal', str_replace('#2ec4b6', '#ffb000', $css)));
 $put('good-graph.zip', $std('slate-graph', $css, [['name' => 'graph.conf', 'data' => "graph_colours.greens=[\"101010\",\"202020\",\"303030\"]\nrrdgraph_def_text_color_dark=abcdef\n", 'method' => 8]]));
+$put('good-port-graph.zip', $std('slate-port-graph', $css, [['name' => 'graph.conf', 'data' => "graph_colours.port_in=[\"123456\",\"234567\",\"345678\"]\ngraph_colours.port_out=[\"765432\",\"654321\",\"543210\"]\n", 'method' => 8]]));
 $put('good-linky.zip', $std('linky', $css));
 $put('good-font.zip', $std('with-font', "@font-face {\n  font-family: \"Test Face\";\n  src: url(\"fonts/test.woff2\") format(\"woff2\");\n}\n" . $css, [['name' => 'fonts/test.woff2', 'data' => fake_font('wOF2', 500), 'method' => 8]]));
 

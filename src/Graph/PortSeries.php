@@ -32,6 +32,12 @@ final class PortSeries
     ];
 
     private const OPTION = '~^(AREA|LINE):((?:in|dout)(?:bits|octets))(_max)?#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?(:.*)?$~s';
+    private const MODERN_OPTION = '~^(AREA|LINE(?:[0-9]+(?:\.[0-9]+)?)?):(ds[0-9]+)(max)?(?:drawn)?#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?(:.*)?$~s';
+    private const MODERN_PERCENTILE = '~^HRULE:(ds[0-9]+)p[0-9]+(?:line)?#([0-9A-Fa-f]{6})(?:[0-9A-Fa-f]{2})?(?::.*)?$~s';
+    private const MODERN_STOCK = [
+        'in' => [['D7FFC7', '3A4D24'], ['90B040'], ['608720', 'A0D050']],
+        'out' => [['E0E0FF', '35355A'], ['8080C0'], ['606090', 'A0A0E0']],
+    ];
 
     /**
      * @param  array<int, mixed>  $options  the rrdtool graph options
@@ -46,7 +52,30 @@ final class PortSeries
             return $options;
         }
 
+        $modern = self::modernPortIds($options);
         foreach ($options as $i => $option) {
+            if (is_string($option) && $modern !== [] && preg_match(self::MODERN_PERCENTILE, $option, $m)
+                && isset($modern[$m[1]])) {
+                $direction = $modern[$m[1]];
+                $tones = $palette[$direction];
+                if ($tones !== null && $tones !== self::STOCK[$direction]
+                    && in_array(strtoupper($m[2]), self::MODERN_STOCK[$direction][2], true)) {
+                    $options[$i] = substr_replace($option, $tones[2], strpos($option, '#') + 1, 6);
+                }
+                continue;
+            }
+            if (is_string($option) && $modern !== [] && preg_match(self::MODERN_OPTION, $option, $m)
+                && isset($modern[$m[2]])) {
+                $direction = $modern[$m[2]];
+                $tones = $palette[$direction];
+                $line = str_starts_with($m[1], 'LINE');
+                $role = $line ? 2 : (($m[3] ?? '') !== '' ? 0 : 1);
+                if ($tones !== null && $tones !== self::STOCK[$direction] && ! ($line && ($m[3] ?? '') !== '')
+                    && in_array(strtoupper($m[4]), self::MODERN_STOCK[$direction][$role], true)) {
+                    $options[$i] = substr_replace($option, $tones[$role], strpos($option, '#') + 1, 6);
+                }
+                continue;
+            }
             if (! is_string($option) || ! preg_match(self::OPTION, $option, $m)) {
                 continue;
             }
@@ -69,10 +98,28 @@ final class PortSeries
         return $options;
     }
 
+    /** Only recognize a two-direction port traffic graph reading the same RRD. */
+    private static function modernPortIds(array $options): array
+    {
+        $found = [];
+        foreach ($options as $option) {
+            if (is_string($option) && preg_match('~^DEF:(ds[0-9]+)raw=([^:]+/port-[^:]+\.rrd):(INOCTETS|OUTOCTETS):AVERAGE(?:[:]|\z)~', $option, $m)) {
+                $found[] = [$m[1], $m[2], $m[3]];
+            }
+        }
+        if (count($found) !== 2 || $found[0][0] === $found[1][0] || $found[0][1] !== $found[1][1]
+            || $found[0][2] === $found[1][2]) {
+            return [];
+        }
+        // The new port graph defines the logical In series first (even when
+        // the user's inverse option swaps the underlying RRD data sources).
+        return [$found[0][0] => 'in', $found[1][0] => 'out'];
+    }
+
     /**
      * @return array{0: string, 1: string, 2: string}|null three six-digit hex colours, or null
      */
-    private static function tones(mixed $palette): ?array
+    public static function tones(mixed $palette): ?array
     {
         if (! is_array($palette)) {
             return null;

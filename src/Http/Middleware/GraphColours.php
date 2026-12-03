@@ -7,9 +7,11 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 use Xblossia\ThemeSelector\GraphPalette;
+use Xblossia\ThemeSelector\Graph\InteractivePortSeries;
 use Xblossia\ThemeSelector\Modes;
 use Xblossia\ThemeSelector\SkinResolver;
 
@@ -18,7 +20,7 @@ use Xblossia\ThemeSelector\SkinResolver;
  *
  * Added to the `web` group, so it runs after the session starts and before
  * the graph route's own middleware. It only does anything on /graph (and
- * /graph.php, which core rewrites to it), and only changes LibreNMS's
+ * /graph.php, which core rewrites to it) or /graph-data, and only changes LibreNMS's
  * in-memory config for the current request: LibrenmsConfig::set() never
  * writes to the database or the config cache. The next request, and every
  * other user, sees the persistent config as it was.
@@ -35,7 +37,8 @@ class GraphColours
 
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('graph', 'graph/*')) {
+        $interactivePalette = null;
+        if ($request->is('graph', 'graph/*', 'graph-data')) {
             try {
                 // A request with no session user (signed URL, allowed IP)
                 // resolves to the instance default, which the config holds.
@@ -46,8 +49,9 @@ class GraphColours
                     $style = $request->input('style') ?: session('applied_site_style');
                     $style = is_string($style) ? $style : '';
                     $mode = $style === 'dark' ? Modes::DARK : Modes::LIGHT;
+                    $skin = $this->resolver->forUser($user, $mode);
                     $overrides = $this->palette->overridesFor(
-                        $this->resolver->forUser($user, $mode),
+                        $skin,
                         $mode,
                         $this->resolver->default(Modes::DARK),
                         $this->resolver->default(Modes::LIGHT),
@@ -55,12 +59,28 @@ class GraphColours
                     foreach ($overrides as $key => $value) {
                         LibrenmsConfig::set($key, $value);
                     }
+                    if ($request->is('graph-data') && $request->input('type') === 'port_bits' && $skin !== null) {
+                        $interactivePalette = $this->palette->palette($skin, $mode);
+                    }
                 }
             } catch (Throwable $e) {
                 Log::warning('ThemeSelector: per-user graph colours skipped: ' . $e->getMessage());
             }
         }
 
-        return $next($request);
+        $response = $next($request);
+        if ($interactivePalette !== null && $response instanceof JsonResponse && $response->getStatusCode() === 200) {
+            try {
+                $data = $response->getData(true);
+                if (is_array($data)) {
+                    $response->setData(InteractivePortSeries::recolour($data,
+                        $interactivePalette['graph_colours.port_in'] ?? null,
+                        $interactivePalette['graph_colours.port_out'] ?? null));
+                }
+            } catch (Throwable $e) {
+                Log::warning('ThemeSelector: interactive graph colours skipped: ' . $e->getMessage());
+            }
+        }
+        return $response;
     }
 }

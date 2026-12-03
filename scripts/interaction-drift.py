@@ -30,7 +30,8 @@ CHECKLIST = ROOT / 'docs' / 'data' / 'interaction-checklist.json'
 WATCHED = (
     'resources/views', 'resources/js', 'resources/css', 'includes/html',
     'html/js', 'html/css', 'app/View/Components', 'app/Http/Controllers',
-    'app/Livewire', 'routes', 'package.json', 'package-lock.json',
+    'app/Livewire', 'app/Graphs', 'app/Data/Graphing', 'LibreNMS/RRD/Backend',
+    'routes', 'package.json', 'package-lock.json',
     'pnpm-lock.yaml', 'yarn.lock', 'vite.config.js', 'vite.config.ts',
 )
 SOURCE_EXTENSIONS = ('.php', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.vue', '.svelte',
@@ -150,6 +151,8 @@ def selftest():
         write('resources/views/settings/index.blade.php', '<button x-on:click="open()">After</button>\n')
         write('resources/views/new-area/new.blade.php', '<button>New</button>\n')
         write('routes/new.php', '<?php // route\n')
+        write('app/Graphs/Rrd/GraphTheme.php', '<?php // new renderer\n')
+        write('LibreNMS/RRD/Backend/RrdBackendInterface.php', '<?php // backend contract\n')
         write('README.md', 'After\n')
         (repo / 'resources/views/alerts/old.blade.php').rename(repo / 'resources/views/alerts/new.blade.php')
         after = record('after')
@@ -157,6 +160,7 @@ def selftest():
             {'id': 'settings', 'sources': ['resources/views/settings/*']},
             {'id': 'alerts', 'sources': ['resources/views/alerts/*']},
             {'id': 'routes', 'sources': ['routes/*']},
+            {'id': 'graphs', 'sources': ['app/Graphs/*', 'LibreNMS/RRD/Backend/*']},
         ]
         same = compare(repo, before, before, families)
         assert same['changes'] == [], same
@@ -168,6 +172,8 @@ def selftest():
             ('D', 'resources/views/alerts/old.blade.php'): ['alerts'],
             ('A', 'resources/views/alerts/new.blade.php'): ['alerts'],
             ('A', 'routes/new.php'): ['routes'],
+            ('A', 'app/Graphs/Rrd/GraphTheme.php'): ['graphs'],
+            ('A', 'LibreNMS/RRD/Backend/RrdBackendInterface.php'): ['graphs'],
         }, found
         assert 'UNMAPPED' in render(result)
         try:

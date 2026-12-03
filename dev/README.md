@@ -164,6 +164,12 @@ and defaults on an **unmodified** LibreNMS and checks which colours are in the d
 plugin's `RecolouringRrd` is what puts a skin's six series colours there. See
 `docs/PLUGIN.md`, "Port traffic series without a core patch".
 
+For LibreNMS builds with interactive graphs, `docker exec theme-selector-dev-librenms-1 sh
+/plugin/dev/test-interactive-graphs.sh` checks the actual `graph-data` port-series colors for bundled and
+uploaded skins, synthetic users, stock, and instance defaults in both modes. The live suite runs it after
+`dev/test-graphs.sh` creates the fixture; it skips releases without that route. Browser readability checks
+and the tested upstream revision are documented in [GRAPHING-COMPATIBILITY.md](../docs/GRAPHING-COMPATIBILITY.md).
+
 ## The port-graph change to LibreNMS, as a diff and as a test
 
 `dev/port-colours-diff.py` prints the change (two files: the six series lines of

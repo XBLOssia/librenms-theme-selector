@@ -9,6 +9,8 @@ The machine-readable upstream family IDs and source paths are in [interaction-ch
 The comparison starts at upstream `c1e2715a6ef6444def15d3c9dd9c6c23fe2f0077`, inherited from the existing
 visual-design checkpoint. That commit is a starting point, not an assertion that all interactions at it
 were reviewed. The source comparison does not update or accept the checkpoint automatically.
+The current investigation of the new interactive graph and its known color gaps is in
+[GRAPHING-COMPATIBILITY.md](GRAPHING-COMPATIBILITY.md).
 
 ## What to exercise
 
@@ -23,6 +25,7 @@ inspect; it does not mean a new control within that file has been tested.
 | `settings` | Settings and poller settings | Expand/collapse, help and copy-link icons, tooltips, switches, selects, dynamic arrays, validation and nested dialogs. |
 | `devices` | Device lists, details, dependencies and edit pages | Filters, rows and hover cards, paging, menus, dependency dialog, Select2, maintenance dialog, tabs and cancel/close. |
 | `ports` | Port lists and device port editing | Filters, help, sorting, selections, group menus, bulk controls, speed and reset dialogs; use synthetic devices and ports. |
+| `graphs` | Image and interactive graphs | Check actual plotted colors and contrast per user and default, dark/light modes and uploaded skins; renderer toggle, stepped/linear/smooth styles, hover, pan/zoom, legend, settings/help/share, exports, and dialogs at desktop and mobile sizes. Include graphs in alerts and dashboard widgets. |
 | `polling` | Polling methods and secrets | Selects, add/remove methods, validation and unsaved-change dialogs, using invented values only. |
 | `alerts` | Alerts, rules, faults and history | Rule builder, filters, row expansion, details, acknowledgement and notes dialogs, history and chart controls. |
 | `logs` | Event log and filtered tables | Device/type filters, Select2, date controls, sorting, paging and empty/populated states. |

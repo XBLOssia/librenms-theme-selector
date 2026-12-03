@@ -61,6 +61,11 @@ lists added, changed and removed page/control sources, including paths not mappe
 it does not modify this visual baseline or automatically accept an untested interaction. It can be run
 locally on demand, without creating another scheduled GitHub workflow.
 
+The interaction comparison also watches graph definitions, graph-data and UI controllers, and the RRD
+backend interface. A mapped graph change is a review prompt, not proof that graph colours or interactions
+work. The nightly integration workflow's `latest` image is the newest Docker release; it does not by itself
+test changes on LibreNMS master after that image was built.
+
 ## History
 
 The first pass (2026-10-12) went through 232 upstream commits since the survey at `63e0394` (2026-09-17):

@@ -3,8 +3,8 @@
 #
 #   docker exec theme-selector-dev-librenms-1 sh /plugin/dev/test-graphs.sh
 #
-# Builds a dummy device, port and synthetic RRD (idempotent), then draws the
-# same two graphs, over a fixed time window so equal colours mean identical
+# Builds a dummy device, two ports and synthetic RRDs (idempotent), then draws
+# traffic and error graphs over a fixed time window so equal colours mean identical
 # bytes, as users with different skin choices under different instance
 # defaults. Exits non-zero on the first failed expectation.
 set -u
@@ -25,8 +25,12 @@ q "insert into devices (hostname, sysName, status, status_reason, os)
 DID=$(q "select device_id from devices where hostname='$HOST'")
 q "insert into ports (device_id, ifIndex, ifName, ifDescr, ifAlias, ifSpeed)
    select $DID, 1, 'Te1/0/1', 'Te1/0/1', 'uplink', 10000000000 from dual
-   where not exists (select 1 from ports where device_id=$DID)"
-PID=$(q "select port_id from ports where device_id=$DID")
+   where not exists (select 1 from ports where device_id=$DID and ifIndex=1)"
+q "insert into ports (device_id, ifIndex, ifName, ifDescr, ifAlias, ifSpeed)
+   select $DID, 2, 'Te1/0/2', 'Te1/0/2', 'backup', 10000000000 from dual
+   where not exists (select 1 from ports where device_id=$DID and ifIndex=2)"
+PID=$(q "select port_id from ports where device_id=$DID and ifIndex=1")
+PID2=$(q "select port_id from ports where device_id=$DID and ifIndex=2")
 
 RRD=$RRDDIR/port-id$PID.rrd
 if [ ! -f "$RRD" ]; then
@@ -47,6 +51,9 @@ if [ ! -f "$RRD" ]; then
     t=$((t + 300)); i=$((i + 1))
   done
   chown -R librenms:librenms /data/rrd
+fi
+if [ ! -f "$RRDDIR/port-id$PID2.rrd" ]; then
+  cp -p "$RRD" "$RRDDIR/port-id$PID2.rrd"
 fi
 LAST=$(rrdtool last "$RRD"); FROM=$((LAST - 86400))
 
@@ -73,8 +80,12 @@ post() { # user path data
 choose() { post "$1" /plugin/theme-selector "skin=$2"; }
 set_default() { post dev-admin /plugin/theme-selector/default "default=$1"; }
 graph() { # user type
+  gstyle "$1" "$2" dark
+}
+gstyle() { # user type style
+  case "$2" in device_bits) id=$DID ;; *) id=$PID ;; esac
   curl -s -b "$(jar "$1")" -H "X-Dev-User: $1" \
-    "$B/graph.php?type=$2&id=$PID&from=$FROM&to=$LAST&width=300&height=120" | sha256sum | cut -c1-10
+    "$B/graph.php?type=$2&id=$id&from=$FROM&to=$LAST&width=300&height=120&style=$3" | sha256sum | cut -c1-10
 }
 check() { # description, condition result
   if [ "$2" = ok ]; then echo "  ok    $1"; else echo "  FAIL  $1"; FAILED=1; fi
@@ -90,7 +101,7 @@ post dev-admin /plugin/theme-selector/default "default_light="   # both modes st
 
 echo "== default: none (config holds stock)"
 STOCK_GREENS=$(cfg graph_colours.greens)
-for T in port_bits port_errors; do
+for T in port_bits port_errors device_bits; do
   choose dev-admin organic;   ORGANIC=$(graph dev-admin $T)
   choose dev-admin ascended; PROT=$(graph dev-admin $T)
   choose dev-admin none;   NONE=$(graph dev-admin $T)
@@ -106,7 +117,7 @@ check "no leak: persistent greens unchanged after skin graph requests" "$(same "
 echo "== default: terran (config now holds terran's palette)"
 set_default terran
 check "persistent config holds terran's palette" "$(differ "$(cfg graph_colours.greens)" "$STOCK_GREENS")"
-for T in port_bits port_errors; do
+for T in port_bits port_errors device_bits; do
   choose dev-admin organic;    ORGANIC2=$(graph dev-admin $T)
   choose dev-admin none;    NONE2=$(graph dev-admin $T)
   choose dev-user "";       TERR=$(graph dev-user $T)
@@ -135,11 +146,7 @@ upload_skin() { # file
 }
 upload_skin "$FXG/good-light.zip"
 check "a light skin (paper-teal) is installed" "$([ "$(q "select mode from theme_selector_skins where id='paper-teal'")" = light ] && echo ok || echo no)"
-gstyle() { # user type style
-  curl -s -b "$(jar "$1")" -H "X-Dev-User: $1" \
-    "$B/graph.php?type=$2&id=$PID&from=$FROM&to=$LAST&width=300&height=120&style=$3" | sha256sum | cut -c1-10
-}
-for T in port_bits port_errors; do
+for T in port_bits port_errors device_bits; do
   post dev-admin /plugin/theme-selector "skin=none&skin_light=none"
   L_STOCK=$(gstyle dev-admin $T light); D_STOCK=$(gstyle dev-admin $T dark)
   post dev-admin /plugin/theme-selector "skin=none&skin_light=paper-teal"
@@ -159,7 +166,7 @@ done
 check "no leak: persistent greens unchanged by light-mode requests" "$(same "$(cfg graph_colours.greens)" "$STOCK_GREENS")"
 set_default_light() { post dev-admin /plugin/theme-selector/default "default_light=$1"; }
 post dev-admin /plugin/theme-selector "skin=none&skin_light=none"
-L_STOCK=$(gstyle dev-admin port_bits light); D_STOCK=$(gstyle dev-admin port_bits dark)   # the loop above ended on port_errors
+L_STOCK=$(gstyle dev-admin port_bits light); D_STOCK=$(gstyle dev-admin port_bits dark)
 set_default_light paper-teal
 check "a light default writes its palette into the persistent config (light chrome and ramps)" "$([ "$(cfg rrdgraph_def_text_color)" = 332200 ] && [ "$(cfg graph_colours.greens)" != "$STOCK_GREENS" ] && echo ok || echo no)"
 check "and not the dark chrome" "$([ "$(cfg rrdgraph_def_text_color_dark)" != 332200 ] && echo ok || echo no)"

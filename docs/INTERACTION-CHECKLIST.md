@@ -21,7 +21,7 @@ inspect; it does not mean a new control within that file has been tested.
 
 | ID | Page or area | Interactions and states to check |
 |---|---|---|
-| `shared` | Navbar and shared components | Menus, search, keyboard focus, tooltips, hover cards, popovers, overlays and click-outside behavior; check stacking and clipping. |
+| `shared` | Navbar and shared components | Menus, API submenu width, grouped search and View all, keyboard focus and result navigation, tooltips, hover cards, popovers, overlays and click-outside behavior; check stacking and clipping. |
 | `settings` | Settings and poller settings | Expand/collapse, help and copy-link icons, tooltips, switches, selects, dynamic arrays, validation and nested dialogs. |
 | `devices` | Device lists, details, dependencies and edit pages | Filters, rows and hover cards, paging, menus, dependency dialog, Select2, maintenance dialog, tabs and cancel/close. |
 | `ports` | Port lists and device port editing | Filters, help, sorting, selections, group menus, bulk controls, speed and reset dialogs; use synthetic devices and ports. |
@@ -32,7 +32,7 @@ inspect; it does not mean a new control within that file has been tested.
 | `dashboard` | Dashboard and widgets | Widget menus, hover cards, add/remove and configuration dialogs, resize/drag and overflow near other widgets. |
 | `maps` | Maps and editors | Hover cards, controls, editor help, selection, modal and overflow at viewport edges. |
 | `account` | User and API access pages | Account controls, token dialogs, validation and close/cancel, using disposable test accounts and invented values. |
-| `install` | Installation and setup | Setup forms, validation, progress and error states on a disposable instance. |
+| `install` | Installation and setup | Setup forms, validation, progress, first-run callouts and discovery outcomes on a disposable instance. |
 | `routes` | Page entry points | New or moved routes, links and permission-dependent variants; associate each new page with a family or add one. |
 | `theme-selector` | Plugin picker and uploads | Each mode's selection and preview, apply, stock/default choices, upload, validation and removal on a disposable instance. These are plugin files, so inspect their changes in this repository too. |
 

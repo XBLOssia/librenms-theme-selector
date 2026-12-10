@@ -82,6 +82,12 @@ html:not(.dark) {
   --tw-color-purple-800: var(--ts-accent);
 
   /* Status scales: the pale steps (backgrounds) are a wash of the status colour, the rest is the colour. */
+  --tw-color-sky-50: color-mix(in srgb, var(--ts-info) 8%, var(--ts-surface));
+  --tw-color-sky-100: color-mix(in srgb, var(--ts-info) 14%, var(--ts-surface));
+  --tw-color-sky-200: color-mix(in srgb, var(--ts-info) 24%, var(--ts-surface));
+  --tw-color-sky-600: color-mix(in srgb, var(--ts-info) 40%, var(--ts-text));
+  --tw-color-sky-800: color-mix(in srgb, var(--ts-info) 18%, var(--ts-text));
+  --tw-color-sky-900: color-mix(in srgb, var(--ts-info) 12%, var(--ts-text));
   --tw-color-green-50: color-mix(in srgb, var(--ts-success) 8%, var(--ts-surface));
   --tw-color-green-100: color-mix(in srgb, var(--ts-success) 14%, var(--ts-surface));
   --tw-color-green-200: color-mix(in srgb, var(--ts-success) 24%, var(--ts-surface));
@@ -110,12 +116,14 @@ html:not(.dark) {
 
   --tw-color-amber-50: color-mix(in srgb, var(--ts-warning) 8%, var(--ts-surface));
   --tw-color-amber-100: color-mix(in srgb, var(--ts-warning) 14%, var(--ts-surface));
+  --tw-color-amber-200: color-mix(in srgb, var(--ts-warning) 24%, var(--ts-surface));
   --tw-color-amber-300: color-mix(in srgb, var(--ts-warning) 50%, var(--ts-surface));
   --tw-color-amber-400: var(--ts-warning);
   --tw-color-amber-500: var(--ts-warning);
   --tw-color-amber-600: var(--ts-warning);
   --tw-color-amber-700: var(--ts-warning);
   --tw-color-amber-800: var(--ts-warning);
+  --tw-color-amber-900: color-mix(in srgb, var(--ts-warning) 12%, var(--ts-text));
   --tw-color-orange-400: var(--ts-warning);
   --tw-color-orange-600: var(--ts-warning);
   --tw-color-yellow-50: color-mix(in srgb, var(--ts-warning) 8%, var(--ts-surface));

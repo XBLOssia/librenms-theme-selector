@@ -2,12 +2,27 @@
 
 Where the project actually stands, and what to pick up next.
 
-Last updated 2026-10-12. Surveyed against LibreNMS master @ `cdc6df4` (2026-10-12; it was `63e0394`, 2026-09-17,
+Coverage snapshot from 2026-10-12. Surveyed against LibreNMS master @ `cdc6df4` (2026-10-12; it was `63e0394`, 2026-09-17,
 until the first pass of docs/UPSTREAM-DRIFT.md, which a weekly workflow now repeats); coverage, the
 live audit and the install were re-run on release 26.9.1 (the `26.9.1.1` dev image) on 2026-10-02
 (coverage again on 2026-10-05: unchanged, 92/92 and 179/218), the numbers in FINDINGS.md were
 re-measured (see "Re-measured on 2026-10-02" there), and install, the nightly update and uninstall
 were rehearsed on a clean 26.9.1.1 on 2026-10-05 (`sh dev/test-update.sh`).
+
+---
+
+## Skin palette tools
+
+- **Palette inspector.** Add a read-only Theme Selector debug view for bundled and uploaded
+  skins. Show the effective light and dark UI swatches, graph background and text, single-port
+  traffic colors, and the separate Overall Traffic ramps. Identify values inherited from the
+  base skin or LibreNMS and include a sample graph so the ramps are easy to distinguish.
+- **Theme builder.** Start from the basic skin and expose a small set of semantic colors. Offer
+  optional presets for details such as a subtle texture or a panel header accent. Preview
+  changes in both modes and export a skin bundle using the existing format.
+- **Contrast checks.** Report measured ratios beside the affected preview, with a 4.5:1 target
+  for normal text and 3:1 for meaningful controls and chart elements. Preview graph directions
+  and statuses with labels as well as color. Use the same checks in the inspector and builder.
 
 ---
 

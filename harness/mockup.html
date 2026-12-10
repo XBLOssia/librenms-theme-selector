@@ -55,6 +55,15 @@
 <link href="css/select2-bootstrap.min.css" rel="stylesheet">
 <link href="css/styles.css" rel="stylesheet">
 <link href="css/tw_dark.css" rel="stylesheet">
+<link href="design-drift-dec7.css" rel="stylesheet">
+<script>
+  // The previous release applies its dark filter per tile. Default to the
+  // December 7 rules, which apply it to the pane instead.
+  if (new URLSearchParams(location.search).get('tiles') !== 'legacy') {
+    document.write('<style>.dark .leaflet-tile-pane { filter: brightness(0.65); }' +
+      '.dark .leaflet-tile-pane .leaflet-tile { filter: none; }</style>');
+  }
+</script>
 
 <style>
 /* Layout scaffolding only. No colour is set here - .lnms-btn-*, .device-link-*
@@ -89,7 +98,9 @@
    availability boxes as inline-block labels inside an <a>. */
 .widget-availability { display:inline-block; margin:2px; padding:2.2px 6.6px 3.3px;
   font-size:11px; font-weight:700; border-radius:2px; }
-.mock-map { position:relative; height:230px; overflow:hidden; }
+.mock-map { position:relative; min-height:230px; overflow:hidden; }
+.mock-map .leaflet-tile { width:100%; height:230px; visibility:visible; }
+.mock-map .leaflet-pane { inset:0; pointer-events:none; }
 .marker-cluster { position:absolute; width:25px; height:25px; border-radius:20px;
   font-size:14px; line-height:21px; text-align:center; }
 .mock-note { font:11px/1.5 monospace; color:#7d8a93; letter-spacing:.06em;
@@ -184,13 +195,13 @@
   // Bundled skins whose features.json asks for the ornament layer: the plugin marks their link data-ts-orn.
   var ORNAMENTS = ['digital-rain', 'clock-tower-daylight', 'clock-tower-lantern', 'clock-tower-gotham', 'paisley-dawn', 'paisley-velvet'];
   var skin = (new URLSearchParams(location.search).get('skin') || 'terran').toLowerCase();
-  var special = skin === 'example' || skin === 'example-light' || skin === 'defaults';
+  var special = ['example', 'example-light', 'defaults', 'stock'].includes(skin);
   if (!special && SKINS.indexOf(skin) === -1) skin = 'terran';
   // The harness is for editing skins: never let the browser serve a stale copy.
   var bust = '?t=' + Date.now();
   var skinHref = skin === 'example' ? '../examples/minimal/skin.css'
                : skin === 'example-light' ? '../examples/minimal-light/skin.css'
-               : skin === 'defaults' ? null
+               : skin === 'defaults' || skin === 'stock' ? null
                : '../skins/' + skin + '/skin.css';
   // The skin is shown in its own mode unless ?mode=dark|light says otherwise. For the other mode the
   // page does what the plugin does (src/Modes.php): the base's light twin (every html.dark selector
@@ -212,9 +223,11 @@
   var orn = ORNAMENTS.indexOf(skin) !== -1 ? (mode === 'light' ? ' data-ts-orn-light' : ' data-ts-orn') : '';
   if (mode === 'light') {
     document.documentElement.classList.remove('dark');
+  }
+  if (skin !== 'stock' && mode === 'light') {
     var base = fetchText('../base/base.css').split('html.dark:has(link[data-ts-orn])').join('html.dark:has(link[data-ts-orn-light])').split('html.dark').join('html:not(.dark)');
     document.write('<style id="base-light">' + base + '\n' + fetchText('../base/light.css') + '</style>');
-  } else {
+  } else if (skin !== 'stock') {
     document.write('<link rel="stylesheet" href="../base/base.css' + bust + '">');
   }
   if (skinHref) {
@@ -230,21 +243,46 @@
     <div class="navbar-header"><a class="navbar-brand" href="#">LibreNMS</a></div>
     <div class="collapse navbar-collapse">
       <ul class="nav navbar-nav">
-        <li><a href="#"><i class="fa fa-home fa-fw fa-lg fa-nav-icons"></i> Overview</a></li>
-        <li><a href="#"><i class="fa fa-server fa-fw fa-lg fa-nav-icons"></i> Devices</a></li>
-        <li><a href="#"><i class="fa fa-map fa-fw fa-lg fa-nav-icons"></i> Maps</a></li>
-        <li><a href="#"><i class="fa fa-link fa-fw fa-lg fa-nav-icons"></i> Ports</a></li>
-        <li><a href="#"><i class="fa fa-heartbeat fa-fw fa-lg fa-nav-icons"></i> Health</a></li>
-        <li><a href="#"><i class="fa fa-wifi fa-fw fa-lg fa-nav-icons"></i> Wireless</a></li>
-        <li><a href="#"><i class="fa fa-cogs fa-fw fa-lg fa-nav-icons"></i> Services</a></li>
-        <li><a href="#"><i class="fa fa-random fa-fw fa-lg fa-nav-icons"></i> Routing</a></li>
+        <li><a href="#"><i class="fa fa-home fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Overview</span></a></li>
+        <li><a href="#"><i class="fa fa-server fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Devices</span></a></li>
+        <li><a href="#"><i class="fa fa-map fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Maps</span></a></li>
+        <li><a href="#"><i class="fa fa-link fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Ports</span></a></li>
+        <li><a href="#"><i class="fa fa-heartbeat fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Health</span></a></li>
+        <li><a href="#"><i class="fa fa-wifi fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Wireless</span></a></li>
+        <li><a href="#"><i class="fa fa-cogs fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Services</span></a></li>
+        <li><a href="#"><i class="fa fa-random fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block">Routing</span></a></li>
         <!-- LibreNMS master since 2026-10-06 (librenms#19891, #20836): the Alerts state is an icon, with the
              count badge gone, and no fa-nav-icons on it. text-danger / text-warning / text-success by state. -->
-        <li class="dropdown"><a href="#" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown"><i class="fa fa-exclamation-circle text-danger fa-fw fa-lg" aria-hidden="true"></i>Alerts</a></li>
+        <li class="dropdown"><a href="#" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown"><i class="fa fa-exclamation-circle text-danger fa-fw fa-lg" aria-hidden="true"></i><span class="tw:md:hidden tw:2xl:inline-block">Alerts</span></a></li>
       </ul>
+      <!-- One resolved result group from layouts/menu.blade.php at adbd367a. -->
+      <div class="navbar-form navbar-right global-search tw:relative">
+        <div class="form-group"><input class="form-control" type="search" id="gsearch" name="gsearch" autocomplete="off" placeholder="Search"></div>
+        <div id="mock-search-results" hidden class="global-search-dropdown tw:absolute tw:right-0 tw:mt-1 tw:min-w-70 tw:max-w-[90vw] tw:max-h-[70vh] tw:overflow-y-auto tw:bg-white tw:dark:bg-dark-gray-400 tw:border tw:border-gray-200 tw:dark:border-dark-gray-200 tw:rounded-lg tw:shadow-xl tw:z-50">
+          <div>
+            <div class="tw:flex tw:items-center tw:justify-between tw:px-4 tw:py-1.5 tw:bg-gray-100 tw:dark:bg-dark-gray-200 tw:text-gray-600 tw:dark:text-dark-white-300 tw:text-xs">
+              <span class="tw:font-bold tw:uppercase">Devices</span>
+              <button type="button" class="tw:text-blue-600 tw:dark:text-blue-400 tw:hover:underline">View all ›</button>
+            </div>
+            <a href="#mock-discovery" class="tw:flex tw:items-center tw:gap-2.5 tw:px-4 tw:py-2 tw:no-underline tw:text-gray-800 tw:dark:text-dark-white-100 tw:hover:bg-gray-50 tw:dark:hover:bg-dark-gray-300">demo-router.example.net</a>
+          </div>
+        </div>
+      </div>
       <ul class="nav navbar-nav navbar-right">
-        <li><a href="#"><i class="fa fa-user fa-fw fa-lg fa-nav-icons"></i> operator@example.net</a></li>
-        <li><a href="#"><i class="fa fa-cog fa-fw fa-lg fa-nav-icons"></i></a></li>
+        <li><a href="#"><i class="fa fa-user fa-fw fa-lg fa-nav-icons"></i> <span class="tw:md:hidden tw:2xl:inline-block"><small>operator</small></span></a></li>
+        <li class="dropdown" id="mock-api-menu">
+          <a href="#" class="dropdown-toggle" aria-label="Settings"><i class="fa fa-cog fa-fw fa-lg fa-nav-icons"></i></a>
+          <ul class="dropdown-menu">
+            <li class="dropdown-submenu">
+              <a href="#"><i class="fa fa-code fa-fw fa-lg" aria-hidden="true"></i> API</a>
+              <ul class="dropdown-menu tw:w-max">
+                <li><a href="#api-tokens"><i class="fa fa-cog fa-fw fa-lg" aria-hidden="true"></i> API Tokens</a></li>
+                <li><a href="#api-v0"><i class="fa fa-book fa-fw fa-lg" aria-hidden="true"></i> API v0 Docs</a></li>
+                <li><a href="#api-v1"><i class="fa fa-book fa-fw fa-lg" aria-hidden="true"></i> API v1 Reference</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
       </ul>
     </div>
   </div>
@@ -286,7 +324,8 @@
       <div class="grid-stack-item-content">
         <header class="tw:bg-gray-200 tw:dark:bg-dark-gray-200 tw:text-gray-800 tw:dark:text-dark-white-100 tw:p-3 tw:text-center"><span class="dashboard-widget-title">World Map</span></header>
         <div class="widget-body mock-map">
-          <svg width="100%" height="230" viewBox="0 0 320 230" preserveAspectRatio="xMidYMid slice"
+          <div class="leaflet-pane leaflet-tile-pane">
+          <svg class="leaflet-tile leaflet-tile-loaded" width="100%" height="230" viewBox="0 0 320 230" preserveAspectRatio="xMidYMid slice"
                aria-label="Abstract map placeholder">
             <rect width="320" height="230" fill="#20344f" opacity=".35"/>
             <g stroke="#7d8a93" stroke-width="1.2" opacity=".45" fill="none">
@@ -300,6 +339,14 @@
               <rect x="86" y="158" width="72" height="52" rx="3"/>
             </g>
           </svg>
+          </div>
+          <div class="leaflet-pane leaflet-overlay-pane">
+            <svg width="100%" height="230" viewBox="0 0 320 230" aria-hidden="true">
+              <path d="M51 51 L141 87 L218 60" fill="none" stroke="#4c9aff" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="leaflet-pane leaflet-popup-pane"></div>
+          <div class="leaflet-pane leaflet-marker-pane">
           <!-- The real cluster markers, verbatim: L.divIcon emits these with NO
                inner div (verified kids=0 on the live instance), which is why
                styling `.marker-cluster div` the way vanilla Leaflet docs show
@@ -309,6 +356,7 @@
           <div class="leaflet-marker-icon greenCluster marker-cluster marker-cluster-small leaflet-zoom-animated leaflet-interactive" style="left:68%;top:26%">9</div>
           <div class="leaflet-marker-icon greenCluster marker-cluster marker-cluster-small leaflet-zoom-animated leaflet-interactive" style="left:33%;top:66%">21</div>
           <div class="leaflet-marker-icon greenCluster marker-cluster marker-cluster-small leaflet-zoom-animated leaflet-interactive" style="left:74%;top:62%">6</div>
+          </div>
         </div>
       </div>
     </div>
@@ -419,6 +467,46 @@ rrdcached ok</pre>
     </div>
 
   </div>
+
+  <!-- Resolved first-run/callout and first-run/index Blade states from adbd367a. -->
+  <section class="panel panel-default" id="mock-first-run" x-data="firstRun({})">
+    <div class="panel-heading">First-run discovery</div>
+    <div class="panel-body tw:space-y-2">
+      <div data-callout="info" class="tw:flex tw:gap-3 tw:rounded-lg tw:border tw:px-4 tw:py-3 tw:text-sm tw:text-left tw:bg-sky-50 tw:border-sky-200 tw:text-sky-900 tw:dark:bg-sky-400/10 tw:dark:border-sky-400/20 tw:dark:text-sky-100">
+        <i class="fa-solid fa-circle-info tw:text-sky-600 tw:dark:text-sky-400 tw:mt-0.5" aria-hidden="true"></i>
+        <div class="tw:min-w-0 tw:flex-1">Already monitored devices will appear as Known.</div>
+      </div>
+      <div data-callout="success" class="tw:flex tw:gap-3 tw:rounded-lg tw:border tw:px-4 tw:py-3 tw:text-sm tw:text-left tw:bg-green-50 tw:border-green-200 tw:text-green-900 tw:dark:bg-green-400/10 tw:dark:border-green-400/20 tw:dark:text-green-100">
+        <i class="fa-solid fa-circle-check tw:text-green-600 tw:dark:text-green-400 tw:mt-0.5" aria-hidden="true"></i>
+        <div class="tw:min-w-0 tw:flex-1">Discovery completed successfully.</div>
+      </div>
+      <div data-callout="warning" class="tw:flex tw:gap-3 tw:rounded-lg tw:border tw:px-4 tw:py-3 tw:text-sm tw:text-left tw:bg-amber-50 tw:border-amber-200 tw:text-amber-900 tw:dark:bg-amber-400/10 tw:dark:border-amber-400/20 tw:dark:text-amber-100">
+        <i class="fa-solid fa-triangle-exclamation tw:text-amber-500 tw:dark:text-amber-400 tw:mt-0.5" aria-hidden="true"></i>
+        <div class="tw:min-w-0 tw:flex-1">Review the discovery settings before scanning again.</div>
+      </div>
+      <div data-callout="danger" class="tw:flex tw:gap-3 tw:rounded-lg tw:border tw:px-4 tw:py-3 tw:text-sm tw:text-left tw:bg-red-50 tw:border-red-200 tw:text-red-900 tw:dark:bg-red-400/10 tw:dark:border-red-400/20 tw:dark:text-red-100">
+        <i class="fa-solid fa-circle-exclamation tw:text-red-600 tw:dark:text-red-400 tw:mt-0.5" aria-hidden="true"></i>
+        <div class="tw:min-w-0 tw:flex-1">One device could not be added.</div>
+      </div>
+      <ul id="mock-discovery" class="tw:rounded-lg tw:border tw:border-gray-200 tw:dark:border-dark-gray-200 tw:max-h-96 tw:overflow-y-auto tw:p-0 tw:m-0 tw:list-none" aria-live="polite">
+        <li data-outcome="Added" class="tw:flex tw:items-center tw:gap-3 tw:px-4 tw:py-3 tw:border-b tw:last:border-b-0 tw:border-gray-100 tw:dark:border-dark-gray-300">
+          <div class="tw:w-8 tw:h-8 tw:flex-none tw:flex tw:items-center tw:justify-center"><i class="fa-solid fa-lg fa-server tw:text-green-600" aria-hidden="true"></i></div>
+          <div class="tw:min-w-0 tw:flex-1">demo-router.example.net</div>
+          <span class="tw:flex-none tw:text-xs tw:font-medium tw:rounded-full tw:px-2 tw:py-0.5 tw:bg-green-100 tw:text-green-800 tw:dark:bg-green-950 tw:dark:text-green-300">Added</span>
+        </li>
+        <li data-outcome="Known" class="tw:flex tw:items-center tw:gap-3 tw:px-4 tw:py-3 tw:border-b tw:last:border-b-0 tw:border-gray-100 tw:dark:border-dark-gray-300">
+          <div class="tw:w-8 tw:h-8 tw:flex-none tw:flex tw:items-center tw:justify-center"><i class="fa-solid fa-lg fa-circle-check tw:text-sky-600 tw:dark:text-sky-400" aria-hidden="true"></i></div>
+          <div class="tw:min-w-0 tw:flex-1">demo-switch.example.net</div>
+          <span class="tw:flex-none tw:text-xs tw:font-medium tw:rounded-full tw:px-2 tw:py-0.5 tw:bg-sky-100 tw:text-sky-800 tw:dark:bg-sky-950 tw:dark:text-sky-300">Known</span>
+        </li>
+        <li data-outcome="Error" class="tw:flex tw:items-center tw:gap-3 tw:px-4 tw:py-3 tw:border-b tw:last:border-b-0 tw:border-gray-100 tw:dark:border-dark-gray-300">
+          <div class="tw:w-8 tw:h-8 tw:flex-none tw:flex tw:items-center tw:justify-center"><i class="fa-solid fa-lg fa-circle-exclamation tw:text-red-600 tw:dark:text-red-400" aria-hidden="true"></i></div>
+          <div class="tw:min-w-0 tw:flex-1">demo-edge.example.net</div>
+          <span class="tw:flex-none tw:text-xs tw:font-medium tw:rounded-full tw:px-2 tw:py-0.5 tw:bg-red-100 tw:text-red-800 tw:dark:bg-red-950 tw:dark:text-red-300">Error</span>
+        </li>
+      </ul>
+    </div>
+  </section>
 
   <!-- ====================================================================================================
        THE DEVICE PAGES FROM librenms#19409 ("Polling Methods & Secrets", merged 2026-10-20)
@@ -587,17 +675,30 @@ rrdcached ok</pre>
 
 <script>
   document.getElementById('skin-name').textContent = skin;
-  document.getElementById('skin-switcher').innerHTML = SKINS.map(function (s) {
-    return s === skin ? '<strong>' + s + '</strong>'
-                      : '<a href="?skin=' + s + '&mode=' + mode + '">' + s + '</a>';
-  }).join(' / ') + ' &middot; mode: ' + (mode === 'light' ? '<a href="?skin=' + skin + '&mode=dark">dark</a> / <strong>light</strong>'
-                                                       : '<strong>dark</strong> / <a href="?skin=' + skin + '&mode=light">light</a>');
+  var switcher = document.getElementById('skin-switcher');
+  function switcherOption(label, active, nextSkin, nextMode) {
+    var option = document.createElement(active ? 'strong' : 'a');
+    if (!active) option.href = '?' + new URLSearchParams({ skin: nextSkin, mode: nextMode });
+    option.textContent = label;
+    return option;
+  }
+  SKINS.concat('stock').forEach(function (name, index) {
+    if (index > 0) switcher.append(' / ');
+    switcher.append(switcherOption(name, name === skin, name, mode));
+  });
+  switcher.append(' · mode: ', switcherOption('dark', mode === 'dark', skin, 'dark'),
+    ' / ', switcherOption('light', mode === 'light', skin, 'light'));
 
   // Graphs are per-skin files, so they have to be wired after the skin is known.
   Array.prototype.forEach.call(document.querySelectorAll('img[data-graph]'), function (img) {
     var v = img.getAttribute('data-graph');
-    img.src = 'graphs/' + skin + '-port_bits' + (v === 'wide' ? '-wide' : '') + '.png';
+    img.src = 'graphs/' + (SKINS.includes(skin) ? skin : 'terran') + '-port_bits' + (v === 'wide' ? '-wide' : '') + '.png';
   });
+
+  // Open a resolved navbar state for screenshots. The live test exercises Alpine.
+  var menu = new URLSearchParams(location.search).get('menu');
+  if (menu === 'search') document.getElementById('mock-search-results').hidden = false;
+  if (menu === 'api') document.getElementById('mock-api-menu').classList.add('open');
 
   // Availability map. The real markup is an <a> wrapping a bootstrap label:
   //   <a><span class="label label-success widget-availability label-font-border">up</span></a>

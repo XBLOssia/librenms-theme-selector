@@ -61,7 +61,7 @@
     {
       "id": "install",
       "name": "Installation and setup",
-      "sources": ["resources/views/install/*", "includes/html/pages/install*"]
+      "sources": ["resources/views/install/*", "resources/views/first-run/*", "resources/views/components/first-run/*", "app/Http/Controllers/FirstRunController.php", "includes/html/pages/install*"]
     },
     {
       "id": "routes",

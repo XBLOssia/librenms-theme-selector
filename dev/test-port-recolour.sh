@@ -5,10 +5,11 @@
 #
 # RecolouringRrd (src/Graph) rewrites the six series options of generic_data.inc.php just before
 # rrdtool draws, so a stock LibreNMS (no core patch) is enough. This draws port_bits as SVG for
-# different skins and checks which colours are in the drawing, which also shows that stock output
-# is untouched. Needs the graph fixture (run dev/test-graphs.sh once; it is idempotent) and
+# different skins and checks which colours are in the drawing. It also checks the separate
+# device_bits ramps and stock output. Needs the fixture (run dev/test-graphs.sh once) and
 # python3 on the host. Leaves no default skin set and dev-admin following the default.
 set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 C="${TS_CONTAINER:-theme-selector-dev-librenms-1}"
 D="docker exec -i $C"
 FAILED=0
@@ -18,7 +19,7 @@ check() { if [ "$2" = ok ]; then echo "  ok    $1"; else echo "  FAIL  $1"; FAIL
 PIDS=$($D sh -s <<'EOF'
 DB="mariadb -h db -u librenms -plibrenms-dev librenms -N -e"
 DID=$($DB "select device_id from devices where hostname='graphtest.example.net'")
-PID=$($DB "select port_id from ports where device_id=$DID")
+PID=$($DB "select port_id from ports where device_id=$DID and ifIndex=1")
 LAST=$(rrdtool last /data/rrd/graphtest.example.net/port-id$PID.rrd)
 echo "$DID $PID $LAST"
 EOF
@@ -46,12 +47,12 @@ EOF
 }
 choose() { post "$1" /plugin/theme-selector "skin=$2"; }
 set_default() { post dev-admin /plugin/theme-selector/default "default=$1"; }
-svg() { # user
+svg() { # user [type id style]
   $D curl -s -b /tmp/jar-rc-$1 -H "X-Dev-User: $1" \
-    "http://127.0.0.1:8000/graph.php?type=port_bits&id=$PID&from=$FROM&to=$LAST&width=500&height=200&graph_type=svg"
+    "http://127.0.0.1:8000/graph.php?type=${2:-port_bits}&id=${3:-$PID}&from=$FROM&to=$LAST&width=500&height=200&graph_type=svg${4:+&style=$4}"
 }
-# colours present in an SVG that match a palette: prints how many of its six colours are present
-has() { # file, six hex colours
+# Prints how many of the given hex colours are present in an SVG.
+has() { # file, hex colours
   python3 - "$@" <<'PY'
 import re, sys
 s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
@@ -101,6 +102,22 @@ check "ascended: all six of its port colours drawn" "$([ "$(has "$T/ascended.svg
 check "ascended: none of the stock series colours left" "$([ "$(has "$T/ascended.svg" $STOCK)" = 0 ] && echo ok || echo no)"
 check "terran: all six of its port colours drawn" "$([ "$(has "$T/terran.svg" $TERRAN)" = 6 ] && echo ok || echo no)"
 check "terran: none of ascended's" "$([ "$(has "$T/terran.svg" $ASCENDED)" = 0 ] && echo ok || echo no)"
+
+echo "== Gotham single-port and Overall Traffic colours"
+GOTHAM_CONF="$ROOT/skins/clock-tower-gotham/graph.conf"
+GOTHAM_PORT=$(awk -F '"' '/^graph_colours[.]port_(in|out)=/ {print $2, $4, $6}' "$GOTHAM_CONF")
+GOTHAM_STACK=$(awk -F '"' '/^graph_colours[.](greens|purples)=/ {print $2, $4}' "$GOTHAM_CONF")
+post dev-admin /plugin/theme-selector 'skin=none&skin_light=none'
+for mode in dark light; do svg dev-admin device_bits "$DID" "$mode" > "$T/stock-$mode.svg"; done
+post dev-admin /plugin/theme-selector 'skin=clock-tower-gotham&skin_light=clock-tower-gotham'
+for mode in dark light; do
+  svg dev-admin port_bits "$PID" "$mode" > "$T/gotham-port.svg"
+  svg dev-admin device_bits "$DID" "$mode" > "$T/gotham-device.svg"
+  check "$mode Gotham port: all six blue and brass shades" "$([ "$(has "$T/gotham-port.svg" $GOTHAM_PORT)" = 6 ] && echo ok || echo no)"
+  check "$mode Gotham aggregate: first two shades from each of the green and purple ramps" "$([ "$(has "$T/gotham-device.svg" $GOTHAM_STACK)" = 4 ] && echo ok || echo no)"
+  check "$mode stock aggregate: none of Gotham's stack shades" "$([ "$(has "$T/stock-$mode.svg" $GOTHAM_STACK)" = 0 ] && echo ok || echo no)"
+done
+post dev-admin /plugin/theme-selector 'skin=&skin_light='
 
 echo "== instance default"
 set_default ascended

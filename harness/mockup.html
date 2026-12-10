@@ -675,11 +675,19 @@ rrdcached ok</pre>
 
 <script>
   document.getElementById('skin-name').textContent = skin;
-  document.getElementById('skin-switcher').innerHTML = SKINS.concat('stock').map(function (s) {
-    return s === skin ? '<strong>' + s + '</strong>'
-                      : '<a href="?skin=' + s + '&mode=' + mode + '">' + s + '</a>';
-  }).join(' / ') + ' &middot; mode: ' + (mode === 'light' ? '<a href="?skin=' + skin + '&mode=dark">dark</a> / <strong>light</strong>'
-                                                       : '<strong>dark</strong> / <a href="?skin=' + skin + '&mode=light">light</a>');
+  var switcher = document.getElementById('skin-switcher');
+  function switcherOption(label, active, nextSkin, nextMode) {
+    var option = document.createElement(active ? 'strong' : 'a');
+    if (!active) option.href = '?' + new URLSearchParams({ skin: nextSkin, mode: nextMode });
+    option.textContent = label;
+    return option;
+  }
+  SKINS.concat('stock').forEach(function (name, index) {
+    if (index > 0) switcher.append(' / ');
+    switcher.append(switcherOption(name, name === skin, name, mode));
+  });
+  switcher.append(' · mode: ', switcherOption('dark', mode === 'dark', skin, 'dark'),
+    ' / ', switcherOption('light', mode === 'light', skin, 'light'));
 
   // Graphs are per-skin files, so they have to be wired after the skin is known.
   Array.prototype.forEach.call(document.querySelectorAll('img[data-graph]'), function (img) {

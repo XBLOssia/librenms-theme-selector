@@ -163,6 +163,12 @@ async function inspectSemanticTokens(page, mode) {
         await page.getByRole('link', { name: 'terran', exact: true }).click();
         assert.equal(await page.locator('#skin-name').textContent(), 'terran');
         await inspectMap(page, false, 'dark', false);
+        await page.locator('#skin-switcher').getByRole('link', { name: 'light', exact: true }).click();
+        assert.equal(await page.locator('#skin-name').textContent(), 'terran');
+        assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), false);
+        await mockup('unlisted-skin', 'unlisted-mode');
+        assert.equal(await page.locator('#skin-name').textContent(), 'terran');
+        assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), true);
 
         await page.setViewportSize({ width: 1366, height: 900 });
         for (const skin of ['stock', 'clock-tower-daylight', 'organic']) {

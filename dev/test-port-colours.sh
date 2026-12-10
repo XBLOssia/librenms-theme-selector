@@ -49,7 +49,7 @@ check() { if [ "$2" = ok ]; then echo "  ok    $1"; else echo "  FAIL  $1"; FAIL
 HOST=graphtest.example.net
 DID=$($DB "select device_id from devices where hostname='$HOST'")
 [ -n "$DID" ] || { echo "no graph fixture: run dev/test-graphs.sh once first"; exit 1; }
-PID=$($DB "select port_id from ports where device_id=$DID")
+PID=$($DB "select port_id from ports where device_id=$DID and ifIndex=1")
 LAST=$(rrdtool last /data/rrd/$HOST/port-id$PID.rrd); FROM=$((LAST - 86400))
 jar=/tmp/jar-pc
 rm -f $jar; curl -s -o /dev/null -c $jar -b $jar -H "X-Dev-User: dev-admin" $B/devices

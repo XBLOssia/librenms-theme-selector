@@ -74,3 +74,24 @@ the Alerts count became an icon ([librenms#19891](https://github.com/librenms/li
 cards were rebuilt on Tailwind greys, blues and tints that no skin pointed at; `.lnms-input` appeared with a
 text colour no skin could beat; and the Vue multiselect styles were removed with the move to Alpine. The skins
 were updated for each and the baseline recorded.
+
+### December 7, 2026
+
+The review for [issue #48](https://github.com/XBLOssia/librenms-theme-selector/issues/48) pins LibreNMS to
+`adbd367aff69fc4b3fa1492b1ef0de276dbc1cb5`.
+
+| Finding | Disposition |
+|---|---|
+| New Sky shades and pale status foregrounds | The first-run callouts and discovery results use information, success, warning and danger roles. Sky follows information. The badge foregrounds on the first-run page get extra contrast, including when a light skin is used in the dark slot. |
+| Leaflet switched from a tile filter to a pane filter | Theme Selector now applies the existing skin token once to the tile pane and sets individual tile filters to none. On stock the upstream filter stays in charge. |
+| Navbar route conversions and cache-busting asset versions | Reviewed as visual drift. The rendered navbar and plugin stylesheet links remain in place. |
+| Search group View all and API submenu | Strengthened the View all text and focus outline on the tinted search header. On the pinned build, arrows select result links, Tab reaches View all, Enter opens it and Escape closes the results. The expanded API submenu fits the tested desktop widths. Stock, Organic and Clock Tower Daylight were checked in both modes at 1366 pixels. |
+| New before-app stack | On the pinned port graph page, the graph assets precede the app assets. Core CSS still loads before the skin sheets. |
+| Removed legacy PHP Tailwind source directives | No remaining files under includes/html on the pinned tree reference prefixed Tailwind utilities. The compiled bundle includes all 44 color utilities used by the sampled first-run states and the checked navbar utilities. |
+
+Run `node dev/test-upstream-design.cjs` with Chrome and Playwright and the harness served on port 8777.
+Pass an optional base URL and screenshot directory as positional arguments. The regression checks stock,
+bundled and example skins in both modes, an information palette that differs from the link and accent colors,
+and both upstream tile filter arrangements. The live suite also ran on 26.9.1.1 and the pinned revision.
+The navbar and first-run work stays in the existing interaction checklist, with the broader source comparison
+still a queue for review.

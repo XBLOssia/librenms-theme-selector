@@ -11,6 +11,10 @@ that section into the next version's.
 
 ## [Unreleased]
 
+### Fixes
+- Keep maps and first-run discovery colors in sync with the December 7 LibreNMS design changes.
+  Each skin's map filter is applied once, and discovery notices and badges stay readable in both modes.
+
 ## [1.2.1] - 2026-12-03
 
 ### Fixes

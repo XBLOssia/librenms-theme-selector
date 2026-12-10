@@ -1,7 +1,7 @@
 #!/bin/sh
 # Check the real browser-graph data route against bundled and uploaded skins.
 # Run inside the localhost-only dev instance after dev/test-graphs.sh has made
-# its synthetic device, port, RRD and dev-user permission. A missing graph.data
+# its synthetic device, ports, RRDs and dev-user permission. A missing graph.data
 # route is a skip for older LibreNMS; a broken or incorrectly colored route fails.
 set -eu
 cd /opt/librenms
@@ -11,11 +11,14 @@ if [ "$routes" = 0 ]; then
   exit 0
 fi
 [ "$routes" = 1 ] || { echo 'FAIL: graph.data route is ambiguous' >&2; exit 1; }
+# Some releases expose graph.data while device_bits is still image-only.
+interactive_device=no
+if [ -f app/Graphs/Device/BitsGraph.php ]; then interactive_device=yes; fi
 
 db='mariadb -h db -u librenms -plibrenms-dev librenms -N -e'
 did=$($db "select device_id from devices where hostname='graphtest.example.net'")
 [ -n "$did" ] || { echo 'Run dev/test-graphs.sh to create the fixture first' >&2; exit 1; }
-pid=$($db "select port_id from ports where device_id=$did limit 1")
+pid=$($db "select port_id from ports where device_id=$did and ifIndex=1")
 [ -n "$pid" ] || { echo 'Synthetic port missing' >&2; exit 1; }
 last=$(rrdtool last "/data/rrd/graphtest.example.net/port-id$pid.rrd")
 from=$((last - 86400))
@@ -40,13 +43,14 @@ choose() {
     --data-urlencode "skin_light=$skin" "$b/plugin/theme-selector"
 }
 check_graph() {
-  user=$1; skin=$2; mode=$3; conf=$4
+  user=$1; skin=$2; mode=$3; conf=$4; graph_type=${5:-port_bits}
+  case "$graph_type" in device_bits) id=$did ;; *) id=$pid ;; esac
   code=$(curl -sS -o "$tmp/response.json" -w '%{http_code}' -b "$tmp/$user.jar" -H "X-Dev-User: $user" \
-    "$b/graph-data?type=port_bits&id=$pid&from=$from&to=$last&width=500&style=$mode")
+    "$b/graph-data?type=$graph_type&id=$id&from=$from&to=$last&width=500&style=$mode")
   if [ "$code" != 200 ]; then
-    echo "FAIL: interactive port graph for $skin ($mode) returned HTTP $code" >&2
+    echo "FAIL: interactive $graph_type for $skin ($mode) returned HTTP $code" >&2
     failed=1
-  elif ! python3 /plugin/dev/assert-interactive-colours.py "$tmp/response.json" "$conf" "$user $skin $mode"; then
+  elif ! python3 /plugin/dev/assert-interactive-colours.py "$tmp/response.json" "$conf" "$user $skin $mode" "$graph_type"; then
     failed=1
   fi
 }
@@ -56,13 +60,24 @@ choose dev-user ascended
 for conf in /plugin/skins/*/graph.conf; do
   skin=$(basename "$(dirname "$conf")")
   choose dev-admin "$skin"
-  for mode in dark light; do check_graph dev-admin "$skin" "$mode" "$conf"; done
+  for mode in dark light; do
+    check_graph dev-admin "$skin" "$mode" "$conf"
+    if [ "$interactive_device" = yes ]; then
+      check_graph dev-admin "$skin" "$mode" "$conf" device_bits
+    fi
+  done
 done
 for mode in dark light; do check_graph dev-user ascended "$mode" /plugin/skins/ascended/graph.conf; done
 
 # A stock choice must not inherit another user's or the instance default's colors.
 printf '%s\n' 'graph_colours.port_in=["3A4D24","90B040","A0D050"]' 'graph_colours.port_out=["35355A","8080C0","A0A0E0"]' > "$tmp/stock-dark.conf"
 printf '%s\n' 'graph_colours.port_in=["D7FFC7","90B040","608720"]' 'graph_colours.port_out=["E0E0FF","8080C0","606090"]' > "$tmp/stock-light.conf"
+if [ "$interactive_device" = yes ]; then
+  for ramp in greens purples; do
+    palette=$(gosu librenms php lnms config:get "graph_colours.$ramp")
+    printf 'graph_colours.%s=%s\n' "$ramp" "$(printf '%s' "$palette" | tr -d '\n')" >> "$tmp/stock-device.conf"
+  done
+fi
 curl -fsS -o /dev/null -b "$tmp/dev-admin.jar" -H 'X-Dev-User: dev-admin' \
   --data-urlencode "_token=$(cat "$tmp/dev-admin.token")" --data-urlencode 'default=ascended' \
   --data-urlencode 'default_light=ascended' "$b/plugin/theme-selector/default"
@@ -71,6 +86,10 @@ choose dev-user ''
 for mode in dark light; do
   check_graph dev-admin stock "$mode" "$tmp/stock-$mode.conf"
   check_graph dev-user default "$mode" /plugin/skins/ascended/graph.conf
+  if [ "$interactive_device" = yes ]; then
+    check_graph dev-admin stock "$mode" "$tmp/stock-device.conf" device_bits
+    check_graph dev-user default "$mode" /plugin/skins/ascended/graph.conf device_bits
+  fi
 done
 curl -fsS -o /dev/null -b "$tmp/dev-admin.jar" -H 'X-Dev-User: dev-admin' \
   --data-urlencode "_token=$(cat "$tmp/dev-admin.token")" --data-urlencode 'default=' \

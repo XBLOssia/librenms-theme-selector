@@ -588,7 +588,9 @@ function test_stock_greys(): void
         T::ok("$wrap: the chosen state is filled with the skin's success colour and is bold; the other is plain", $active !== null && $inactive !== null && str_contains($active, 'var(--ts-success)') && str_contains($active, 'font-weight: 700') && ! str_contains($inactive, 'var(--ts-success)') && str_contains($inactive, 'font-weight: 400'));
         T::ok("$wrap: the two states do not share a fill", $active !== null && $inactive !== null && preg_replace('/.*background-color: ([^;]+) !important;.*/s', '$1', $active) !== preg_replace('/.*background-color: ([^;]+) !important;.*/s', '$1', $inactive));
     }
-    T::ok('the tile filter is a token read by the map in both modes, and the twin defaults it to none', str_contains($twin, "html:not(.dark) .leaflet-tile {\n  filter: var(--ts-map-tile-filter);") && str_contains((string) file_get_contents(__DIR__ . '/../base/light.css'), '--ts-map-tile-filter: none;'));
+    T::ok('only the tile pane reads the map filter token in either mode', str_contains($twin, "html:not(.dark) .leaflet-tile-pane {\n  filter: var(--ts-map-tile-filter);")
+        && str_contains($twin, "html:not(.dark) .leaflet-tile-pane .leaflet-tile {\n  filter: none;")
+        && str_contains((string) file_get_contents(__DIR__ . '/../base/light.css'), '--ts-map-tile-filter: none;'));
 
     T::group('navbar contrast: stock white and mobile greys cannot override the skin');
     foreach (['html.dark' => $base, 'html:not(.dark)' => $twin] as $wrap => $css) {

@@ -1,0 +1,53 @@
+/* Utilities missing from the older harness bundle, extracted from the
+ * LibreNMS adbd367a compiled app CSS. Dark and alpha variants retain
+ * Tailwind ordering. The browser harness uses this on current Chromium. */
+@layer theme {
+  :root, :host {
+    --tw-color-amber-200: oklch(92.4% .12 95.746);
+    --tw-color-amber-50: oklch(98.7% .022 95.277);
+    --tw-color-red-950: oklch(25.8% .092 26.042);
+    --tw-color-sky-100: oklch(95.1% .026 236.824);
+    --tw-color-sky-200: oklch(90.1% .058 230.902);
+    --tw-color-sky-300: oklch(82.8% .111 230.318);
+    --tw-color-sky-400: oklch(74.6% .16 232.661);
+    --tw-color-sky-50: oklch(97.7% .013 236.62);
+    --tw-color-sky-600: oklch(58.8% .158 241.966);
+    --tw-color-sky-800: oklch(44.3% .11 240.79);
+    --tw-color-sky-900: oklch(39.1% .09 240.876);
+    --tw-color-sky-950: oklch(29.3% .066 243.157);
+  }
+}
+@layer utilities {
+  .tw\:mt-0\.5{margin-top:calc(var(--tw-spacing) * .5)}
+  .tw\:flex-none{flex:none}
+  .tw\:border-amber-200{border-color:var(--tw-color-amber-200)}
+  .tw\:border-sky-200{border-color:var(--tw-color-sky-200)}
+  .tw\:bg-amber-50{background-color:var(--tw-color-amber-50)}
+  .tw\:bg-sky-50{background-color:var(--tw-color-sky-50)}
+  .tw\:bg-sky-100{background-color:var(--tw-color-sky-100)}
+  .tw\:text-amber-500{color:var(--tw-color-amber-500)}
+  .tw\:text-amber-900{color:var(--tw-color-amber-900)}
+  .tw\:text-green-900{color:var(--tw-color-green-900)}
+  .tw\:text-red-900{color:var(--tw-color-red-900)}
+  .tw\:text-sky-600{color:var(--tw-color-sky-600)}
+  .tw\:text-sky-800{color:var(--tw-color-sky-800)}
+  .tw\:text-sky-900{color:var(--tw-color-sky-900)}
+  .tw\:dark\:border-amber-400\/20:where(.dark,.dark *){border-color:color-mix(in oklab, var(--tw-color-amber-400) 20%, transparent)}
+  .tw\:dark\:border-green-400\/20:where(.dark,.dark *){border-color:color-mix(in oklab, var(--tw-color-green-400) 20%, transparent)}
+  .tw\:dark\:border-red-400\/20:where(.dark,.dark *){border-color:color-mix(in oklab, var(--tw-color-red-400) 20%, transparent)}
+  .tw\:dark\:border-sky-400\/20:where(.dark,.dark *){border-color:color-mix(in oklab, var(--tw-color-sky-400) 20%, transparent)}
+  .tw\:dark\:bg-amber-400\/10:where(.dark,.dark *){background-color:color-mix(in oklab, var(--tw-color-amber-400) 10%, transparent)}
+  .tw\:dark\:bg-green-400\/10:where(.dark,.dark *){background-color:color-mix(in oklab, var(--tw-color-green-400) 10%, transparent)}
+  .tw\:dark\:bg-green-950:where(.dark,.dark *){background-color:var(--tw-color-green-950)}
+  .tw\:dark\:bg-red-400\/10:where(.dark,.dark *){background-color:color-mix(in oklab, var(--tw-color-red-400) 10%, transparent)}
+  .tw\:dark\:bg-red-950:where(.dark,.dark *){background-color:var(--tw-color-red-950)}
+  .tw\:dark\:bg-sky-400\/10:where(.dark,.dark *){background-color:color-mix(in oklab, var(--tw-color-sky-400) 10%, transparent)}
+  .tw\:dark\:bg-sky-950:where(.dark,.dark *){background-color:var(--tw-color-sky-950)}
+  .tw\:dark\:text-amber-100:where(.dark,.dark *){color:var(--tw-color-amber-100)}
+  .tw\:dark\:text-blue-400:where(.dark,.dark *){color:var(--tw-color-blue-400)}
+  .tw\:dark\:text-green-100:where(.dark,.dark *){color:var(--tw-color-green-100)}
+  .tw\:dark\:text-red-100:where(.dark,.dark *){color:var(--tw-color-red-100)}
+  .tw\:dark\:text-sky-100:where(.dark,.dark *){color:var(--tw-color-sky-100)}
+  .tw\:dark\:text-sky-300:where(.dark,.dark *){color:var(--tw-color-sky-300)}
+  .tw\:dark\:text-sky-400:where(.dark,.dark *){color:var(--tw-color-sky-400)}
+}

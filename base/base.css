@@ -618,6 +618,16 @@ html.dark .dropdown-menu .divider {
   background-color: var(--ts-dropdown-divider-bg);
   background: var(--ts-dropdown-divider-background);
 }
+
+/* The results header is tinted, so the small View all action needs a
+ * stronger foreground than a link on the normal page background. */
+html.dark .global-search-dropdown button.tw\:text-blue-600 {
+  color: color-mix(in srgb, var(--ts-link) 50%, var(--ts-text-bright));
+}
+html.dark .global-search-dropdown button.tw\:text-blue-600:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 html.dark .dropdown-header {
   color: var(--ts-accent);
   font-family: var(--ts-font-display);
@@ -1859,8 +1869,30 @@ html.dark .bootstrap-switch.bootstrap-switch-focused {
 }
 /* The map's tiles are filtered by a token: the dark base's default inverts and dims them, and the light twin's
  * default (base/light.css) is none, so a skin chooses its own map in either mode. */
-html.dark .leaflet-tile {
+html.dark .leaflet-tile-pane {
   filter: var(--ts-map-tile-filter);
+}
+/* Suppress both the older upstream tile filter and the newer pane's tile rule. */
+html.dark .leaflet-tile-pane .leaflet-tile {
+  filter: none;
+}
+
+/* First-run badges put the status foreground on a tint of the same color.
+ * Mix toward the skin's text there, including when a light skin is mirrored. */
+html.dark [x-data^="firstRun("] {
+  --tw-color-green-800: color-mix(in srgb, var(--ts-success) 25%, var(--ts-text));
+  --tw-color-green-900: color-mix(in srgb, var(--ts-success) 25%, var(--ts-text));
+  --tw-color-red-800: color-mix(in srgb, var(--ts-danger-text) 25%, var(--ts-text));
+  --tw-color-red-900: color-mix(in srgb, var(--ts-danger-text) 25%, var(--ts-text));
+}
+html.dark [x-data^="firstRun("] .tw\:bg-green-100 {
+  --tw-color-green-300: color-mix(in srgb, var(--ts-success) 25%, var(--ts-text-bright));
+}
+html.dark [x-data^="firstRun("] .tw\:bg-sky-100 {
+  --tw-color-sky-300: var(--tw-color-sky-100);
+}
+html.dark [x-data^="firstRun("] .tw\:bg-red-100 {
+  --tw-color-red-300: color-mix(in srgb, var(--ts-danger-text) 25%, var(--ts-text-bright));
 }
 html.dark .leaflet-overlay-pane path {
   stroke: var(--ts-accent);
@@ -2226,6 +2258,11 @@ html.dark {
   --tw-color-blue-800: color-mix(in srgb, var(--ts-info) 40%, var(--ts-bg));
   --tw-color-blue-900: var(--ts-info-deep);
   --tw-color-blue-950: var(--ts-info-deep);
+  --tw-color-sky-100: color-mix(in srgb, var(--ts-info) 25%, var(--ts-text-bright));
+  --tw-color-sky-300: var(--ts-info);
+  --tw-color-sky-400: var(--ts-info);
+  --tw-color-sky-950: var(--ts-info-deep);
+  --tw-color-green-100: color-mix(in srgb, var(--ts-success) 25%, var(--ts-text-bright));
   --tw-color-green-300: var(--ts-success);
   --tw-color-green-400: var(--ts-success);
   --tw-color-green-600: var(--ts-success);
@@ -2233,12 +2270,14 @@ html.dark {
   --tw-color-green-900: var(--ts-success-deep);
   --tw-color-green-950: var(--ts-success-deep);
   --tw-color-emerald-900: var(--ts-success-deep);
+  --tw-color-red-100: color-mix(in srgb, var(--ts-danger-text) 25%, var(--ts-text-bright));
   --tw-color-red-300: var(--ts-danger-text);
   --tw-color-red-600: var(--ts-danger);
   --tw-color-red-700: var(--ts-danger);
   --tw-color-red-800: var(--ts-danger-text);
   --tw-color-red-900: var(--ts-danger-deep);
   --tw-color-red-950: var(--ts-danger-deep);
+  --tw-color-amber-100: color-mix(in srgb, var(--ts-warning) 25%, var(--ts-text-bright));
   --tw-color-amber-200: var(--ts-warning);
   --tw-color-amber-300: var(--ts-warning);
   --tw-color-amber-400: var(--ts-warning);

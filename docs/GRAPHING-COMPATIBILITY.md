@@ -48,8 +48,10 @@ canvas readable on textured backgrounds; recent browsers also make translucent s
 
 The live suite runs `dev/test-interactive-graphs.sh` after creating its synthetic fixture. It checks
 all nine bundled palettes in both modes, a real uploaded palette, separate users, and stock and default
-choices. It skips releases without `graph.data`. `dev/test-port-recolour.sh` checks image colors and
-percentile lines, including CLI-generated images. Browser checks run with
+choices. It also checks the two-port Overall Traffic stacks when LibreNMS serves `device_bits` as
+interactive data. It skips releases without `graph.data`. `dev/test-port-recolour.sh` checks image
+colors and percentile lines, including CLI-generated images, and checks Gotham's single-port and
+Overall Traffic colors in both modes. Browser checks run with
 `node dev/test-interactive-visual.cjs http://127.0.0.1:8000` against a development instance with
 interactive graphs, Playwright and Chrome. They measure opaque surfaces and text contrast across bundled
 and example custom skins in both modes, plus a translucent surface and a narrow viewport.

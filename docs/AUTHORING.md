@@ -362,6 +362,11 @@ recolour the in and out series of `port_bits` and 19 other graph types. LibreNMS
 colours, so the plugin rewrites them just before the graph is drawn (see `docs/PLUGIN.md`); a skin
 that sets neither draws them in LibreNMS's stock green and lavender.
 
+Device Overview's **Overall Traffic** (`device_bits`) stacks ports using `graph_colours.greens` for
+inbound traffic and `graph_colours.purples` for outbound traffic. These palette keys have fixed
+names, and each skin chooses their hues. For example, Clock Tower Gotham uses green and violet for
+Overall Traffic and blue and brass for single-port traffic.
+
 `skins/organic/graph.conf` is a full example. Each user's own graphs use their skin's palette for the
 mode the graph is drawn in. **A skin colours the graphs of whichever mode it is put in**: a light skin
 sets the light chrome (`rrdgraph_def_text`, `rrdgraph_def_text_color`) and ramps that read on a light

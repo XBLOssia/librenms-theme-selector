@@ -11,6 +11,9 @@ that section into the next version's.
 
 ## [Unreleased]
 
+### Fixes
+- Give update checks, update installs, skin uploads, and skin removals separate rate limits so one action cannot use up another's quota.
+
 ## [1.2.2] - 2026-12-11
 
 ### Fixes
